@@ -1,0 +1,101 @@
+# Pre-commit hooks configuration
+# See https://pre-commit.com for more information
+#
+# To install: pip install pre-commit && pre-commit install
+# To run manually: pre-commit run --all-files
+# To skip hooks: git commit --no-verify
+
+repos:
+  # General file checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      # Remove trailing whitespace
+      - id: trailing-whitespace
+        exclude: ^tests/data/.*\.pdf$
+        args: [--markdown-linebreak-ext=md]
+      
+      # Ensure files end with newline
+      - id: end-of-file-fixer
+        exclude: ^tests/data/.*\.pdf$
+      
+      # Validate YAML files
+      - id: check-yaml
+        args: [--safe]
+        exclude: ^\.pre-commit-config\.yaml$
+      
+      # Check for large files (10MB limit)
+      - id: check-added-large-files
+        args: [--maxkb=10000]
+        exclude: ^tests/data/.*\.pdf$
+      
+      # Validate JSON files
+      - id: check-json
+      
+      # Validate TOML files
+      - id: check-toml
+      
+      # Check for merge conflict markers
+      - id: check-merge-conflict
+      
+      # Check for case conflicts (e.g., File.py and file.py)
+      - id: check-case-conflict
+      
+      # Detect private keys
+      - id: detect-private-key
+      
+      # Check for files that would conflict in case-insensitive filesystems
+      - id: check-docstring-first
+        exclude: ^tests/
+      
+      # Ensure no byte-order markers
+      - id: check-byte-order-marker
+
+  # Ruff for linting and formatting
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.0
+    hooks:
+      # Ruff linting (with auto-fix)
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+        # Configuration is read from pyproject.toml
+      
+      # Ruff formatting
+      - id: ruff-format
+        # Configuration is read from pyproject.toml
+
+  # MyPy for type checking
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.11.0
+    hooks:
+      - id: mypy
+        additional_dependencies: [types-all]
+        # Configuration is read from pyproject.toml
+        args: []
+        exclude: ^tests/
+        # Only check staged files to speed up
+        pass_filenames: true
+        require_serial: false
+
+  # Optional: Security checks
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.8
+    hooks:
+      - id: bandit
+        args: ["-r", ".", "-f", "json", "-o", "bandit-report.json"]
+        exclude: ^tests/
+        # Only run on Python files
+        types: [python]
+        # Don't fail commit, just warn
+        verbose: true
+
+  # Optional: Check for common security issues
+  - repo: https://github.com/pre-commit/pygrep-hooks
+    rev: v1.10.0
+    hooks:
+      - id: python-check-blanket-noqa
+      - id: python-check-mock-methods
+      - id: python-no-eval
+      - id: python-no-log-warn
+      - id: text-unicode-replacement-char
+
